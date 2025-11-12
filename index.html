@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Camaro Task Manager</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    /* RESET BÁSICO */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #e5e7eb;
+      background:
+        radial-gradient(circle at top, rgba(59, 130, 246, 0.25), transparent 55%),
+        linear-gradient(#020617 1px, transparent 1px),
+        linear-gradient(90deg, #020617 1px, transparent 1px),
+        radial-gradient(circle at top, #050816 0, #020010 55%, #000 100%);
+      background-size:
+        100% 100%,
+        80px 80px,
+        80px 80px,
+        100% 100%;
+      background-position:
+        center,
+        0 0,
+        0 0,
+        center;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 24px 40px;
+    }
+
+    /* ENCABEZADO SUPERIOR */
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-hex {
+      width: 52px;
+      height: 52px;
+      position: relative;
+      filter: drop-shadow(0 0 22px rgba(59, 130, 246, 0.8));
+    }
+
+    .brand-hex::before,
+    .brand-hex::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      border: 1.5px solid rgba(59, 130, 246, 0.9);
+      transform: rotate(45deg);
+      background: radial-gradient(circle at top, #020617 0, #020617 60%, #000 100%);
+    }
+
+    .brand-hex-inner {
+      position: absolute;
+      inset: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(37, 99, 235, 0.9);
+      transform: rotate(45deg);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+
+    .header-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .header-dots .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #111827;
+    }
+
+    .header-dots .dot.active {
+      background: #3b82f6;
+    }
+
+    /* CONTENIDO PRINCIPAL */
+    .app-main {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* TARJETAS DE ESTADÍSTICAS */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .stat-card {
+      position: relative;
+      border-radius: 24px;
+      padding: 1px;
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.5), transparent 65%);
+      overflow: hidden;
+    }
+
+    .stat-card.stat-success {
+      background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.55), transparent 65%);
+    }
+
+    .stat-card.stat-danger {
+      background: radial-gradient(circle at top left, rgba(248, 113, 113, 0.6), transparent 65%);
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 22px;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98) 0, #020617 60%);
+      border: 1px solid rgba(37, 99, 235, 0.7);
+      z-index: 0;
+    }
+
+    .stat-card.stat-success::before {
+      border-color: rgba(34, 197, 94, 0.8);
+    }
+
+    .stat-card.stat-danger::before {
+      border-color: rgba(248, 113, 113, 0.85);
+    }
+
+    .stat-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -50px;
+      height: 80px;
+      background: radial-gradient(circle at bottom, rgba(37, 99, 235, 0.5), transparent 60%);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .stat-card.stat-success::after {
+      background: radial-gradient(circle at bottom, rgba(34, 197, 94, 0.5), transparent 60%);
+    }
+
+    .stat-card.stat-danger::after {
+      background: radial-gradient(circle at bottom, rgba(248, 113, 113, 0.5), transparent 60%);
+    }
+
+    .stat-inner {
+      position: relative;
+      z-index: 1;
+      padding: 18px 22px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      height: 100%;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 2px solid #3b82f6;
+      position: relative;
+    }
+
+    .stat-circle.success {
+      border-color: #22c55e;
+      background: radial-gradient(circle at center, rgba(34, 197, 94, 0.1), transparent 70%);
+    }
+
+    .stat-circle.success::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 999px;
+      border: 2px solid #22c55e;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.9);
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid #f97316;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(248, 113, 113, 0.12), transparent 70%);
+    }
+
+    .stat-icon-line {
+      width: 12px;
+      height: 18px;
+      position: relative;
+    }
+
+    .stat-icon-line::before,
+    .stat-icon-line::after {
+      content: "";
+      position: absolute;
+      border-style: solid;
+      border-color: transparent;
+    }
+
+    .stat-icon-line::before {
+      top: 0;
+      left: 4px;
+      border-width: 0 3px 8px 3px;
+      border-bottom-color: #ef4444;
+    }
+
+    .stat-icon-line::after {
+      top: 8px;
+      left: 0;
+      border-width: 8px 3px 0 3px;
+      border-top-color: #ef4444;
+    }
+
+    .stat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #2563eb;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.9);
+    }
+
+    .stat-card.stat-success .stat-dot {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .stat-card.stat-danger .stat-dot {
+      background: #ef4444;
+      box-shadow: 0 0 10px rgba(248, 113, 113, 0.9);
+    }
+
+    .stat-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .stat-value {
+      font-size: 30px;
+      font-weight: 700;
+    }
+
+    .stat-progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 6px;
+    }
+
+    .stat-progress-percent {
+      color: #22c55e;
+    }
+
+    .progress-bar {
+      margin-top: 6px;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #020617;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #22c55e);
+      width: 75%;
+    }
+
+    /* BARRA DE FILTROS */
+    .filters-bar {
+      margin-top: 16px;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), #020617);
+      border-radius: 18px;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      padding: 12px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 0 25px rgba(15, 23, 42, 0.8);
+    }
+
+    .filters-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(51, 65, 85, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      font-size: 12px;
+      color: #d1d5db;
+      cursor: pointer;
+      min-width: 160px;
+      justify-content: space-between;
+    }
+
+    .filter-left-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-icon {
+      width: 15px;
+      height: 15px;
+      position: relative;
+    }
+
+    .filter-icon.funnel::before,
+    .filter-icon.funnel::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      border-style: solid;
+      border-color: transparent;
+    }
+
+    .filter-icon.funnel::before {
+      top: 0;
+      border-width: 0 4px 7px 4px;
+      border-bottom-color: #3b82f6;
+    }
+
+    .filter-icon.funnel::after {
+      top: 7px;
+      border-width: 7px 3px 0 3px;
+      border-top-color: #3b82f6;
+    }
+
+    .filter-icon.tag::before {
+      content: "";
+      position: absolute;
+      inset: 2px 3px;
+      border-radius: 4px;
+      border: 1px solid #6b7280;
+    }
+
+    .filter-icon.sort::before,
+    .filter-icon.sort::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: 2px;
+      background: #6b7280;
+    }
+
+    .filter-icon.sort::before {
+      top: 4px;
+    }
+
+    .filter-icon.sort::after {
+      top: 9px;
+    }
+
+    .filter-arrow {
+      width: 0;
+      height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #9ca3af;
+    }
+
+    .filters-right {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #ffffff;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      box-shadow: 0 0 26px rgba(37, 99, 235, 0.9);
+    }
+
+    .btn-plus {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* CONTENEDOR DE TAREAS */
+    .tasks-wrapper {
+      margin-top: 18px;
+      background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), #020617);
+      border-radius: 18px;
+      border: 1px solid rgba(30, 64, 175, 0.9);
+      padding: 12px 0 18px;
+      box-shadow:
+        0 0 30px rgba(15, 23, 42, 0.9),
+        0 0 40px rgba(248, 113, 113, 0.3);
+    }
+
+    .tasks-tabs {
+      display: flex;
+      gap: 10px;
+      padding: 0 22px;
+      border-bottom: 1px solid rgba(31, 41, 55, 0.85);
+    }
+
+    .tasks-tab {
+      border: none;
+      background: transparent;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #9ca3af;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tasks-tab.active {
+      background: #020617;
+      color: #3b82f6;
+      font-weight: 600;
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.9);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #e5e7eb;
+    }
+
+    .tasks-lists {
+      padding: 12px 24px 4px;
+    }
+
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .tasks-list-hidden {
+      display: none;
+    }
+
+    /* TARJETAS DE TAREA */
+    .task-card {
+      position: relative;
+      border-radius: 22px;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98) 0, #020617 70%);
+      border: 1px solid rgba(31, 41, 55, 0.9);
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(248, 113, 113, 0.2);
+    }
+
+    .task-border {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+    }
+
+    .task-border-red {
+      background: linear-gradient(to bottom, rgba(248, 113, 113, 0.95), rgba(248, 113, 113, 0));
+    }
+
+    .task-border-blue {
+      background: linear-gradient(to bottom, rgba(59, 130, 246, 0.95), rgba(59, 130, 246, 0));
+    }
+
+    .task-border-green {
+      background: linear-gradient(to bottom, rgba(34, 197, 94, 0.95), rgba(34, 197, 94, 0));
+    }
+
+    .task-content {
+      padding: 18px 22px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-header-row {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .task-check {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 2px solid #4b5563;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .task-check-checked {
+      border-color: #22c55e;
+      background: radial-gradient(circle at center, #22c55e 0, #16a34a 80%);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.9);
+    }
+
+    .task-text-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .task-description {
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    .task-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .tag-blue {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: rgba(37, 99, 235, 0.6);
+      color: #bfdbfe;
+    }
+
+    .tag-red-outline {
+      background: transparent;
+      border-color: rgba(239, 68, 68, 0.9);
+      color: #fecaca;
+    }
+
+    .tag-green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.7);
+      color: #bbf7d0;
+    }
+
+    @media (max-width: 960px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filters-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 16px 14px 24px;
+      }
+
+      .brand-title {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ENCABEZADO -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-hex">
+          <div class="brand-hex-inner"></div>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CAMARO</span>
+          <span class="brand-subtitle">TASK MANAGER</span>
+        </div>
+      </div>
+      <div class="header-dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <!-- TARJETAS DE RESUMEN -->
+      <section class="stats-grid">
+        <article class="stat-card stat-neutral">
+          <div class="stat-inner">
+            <div class="stat-header">
+              <div class="stat-circle"></div>
+              <span class="stat-dot"></span>
+            </div>
+            <div class="stat-body">
+              <h3 class="stat-label">Total de Tareas</h3>
+              <div class="stat-value" id="statTotal">4</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stat-card stat-success">
+          <div class="stat-inner">
+            <div class="stat-header">
+              <div class="stat-circle success"></div>
+              <span class="stat-dot"></span>
+            </div>
+            <div class="stat-body">
+              <h3 class="stat-label">Completadas</h3>
+              <div class="stat-value" id="statDone">3</div>
+              <div class="stat-progress-row">
+                <span class="stat-progress-label">Progreso</span>
+                <span class="stat-progress-percent" id="statPercent">75%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress-bar-fill" id="statBar"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stat-card stat-danger">
+          <div class="stat-inner">
+            <div class="stat-header">
+              <div class="stat-icon">
+                <div class="stat-icon-line"></div>
+              </div>
+              <span class="stat-dot"></span>
+            </div>
+            <div class="stat-body">
+              <h3 class="stat-label">Alta Prioridad</h3>
+              <div class="stat-value" id="statHigh">1</div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- BARRa DE FILTROS -->
+      <section class="filters-bar">
+        <div class="filters-left">
+          <button class="filter-pill">
+            <span class="filter-left-group">
+              <span class="filter-icon funnel"></span>
+              <span>Todas las prioridades</span>
+            </span>
+            <span class="filter-arrow"></span>
+          </button>
+          <button class="filter-pill">
+            <span class="filter-left-group">
+              <span class="filter-icon tag"></span>
+              <span>Todas las etiquetas</span>
+            </span>
+            <span class="filter-arrow"></span>
+          </button>
+          <button class="filter-pill">
+            <span class="filter-left-group">
+              <span class="filter-icon sort"></span>
+              <span>Prioridad</span>
+            </span>
+            <span class="filter-arrow"></span>
+          </button>
+        </div>
+        <div class="filters-right">
+          <button class="btn-primary" id="btnNuevaTarea">
+            <span class="btn-plus">+</span>
+            <span>Nueva Tarea</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- LISTA DE TAREAS -->
+      <section class="tasks-wrapper">
+        <div class="tasks-tabs">
+          <button class="tasks-tab active" data-tab="activas">
+            Activas <span class="tab-count" id="countActivas">1</span>
+          </button>
+          <button class="tasks-tab" data-tab="completadas">
+            Completadas <span class="tab-count" id="countCompletadas">3</span>
+          </button>
+        </div>
+
+        <div class="tasks-lists">
+          <!-- Lista de tareas activas -->
+          <div class="tasks-list" data-list="activas">
+            <article class="task-card task-high" data-status="active" data-priority="high">
+              <div class="task-border task-border-red"></div>
+              <div class="task-content">
+                <div class="task-header-row">
+                  <button class="task-check" type="button" aria-label="Cambiar estado"></button>
+                  <div class="task-text-block">
+                    <h3 class="task-title">Cambio de aceite</h3>
+                    <p class="task-description">
+                      Para que no se te truene el motor.
+                    </p>
+                  </div>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-tags">
+                    <span class="tag tag-blue">UY</span>
+                    <span class="tag tag-red-outline">HIGH</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Lista de tareas completadas -->
+          <div class="tasks-list tasks-list-hidden" data-list="completadas">
+            <article class="task-card task-medium" data-status="done" data-priority="medium">
+              <div class="task-border task-border-blue"></div>
+              <div class="task-content">
+                <div class="task-header-row">
+                  <button class="task-check task-check-checked" type="button" aria-label="Cambiar estado"></button>
+                  <div class="task-text-block">
+                    <h3 class="task-title">Comprar bujías</h3>
+                    <p class="task-description">
+                      Sustituir el juego completo antes del próximo viaje.
+                    </p>
+                  </div>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-tags">
+                    <span class="tag tag-blue">Motor</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="task-card task-low" data-status="done" data-priority="low">
+              <div class="task-border task-border-green"></div>
+              <div class="task-content">
+                <div class="task-header-row">
+                  <button class="task-check task-check-checked" type="button" aria-label="Cambiar estado"></button>
+                  <div class="task-text-block">
+                    <h3 class="task-title">Lavar exterior</h3>
+                    <p class="task-description">
+                      Lavado rápido y detallado ligero de carrocería.
+                    </p>
+                  </div>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-tags">
+                    <span class="tag tag-green">Completada</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="task-card task-low" data-status="done" data-priority="low">
+              <div class="task-border task-border-green"></div>
+              <div class="task-content">
+                <div class="task-header-row">
+                  <button class="task-check task-check-checked" type="button" aria-label="Cambiar estado"></button>
+                  <div class="task-text-block">
+                    <h3 class="task-title">Revisión de luces</h3>
+                    <p class="task-description">
+                      Comprobar alta, baja, direccionales y stop.
+                    </p>
+                  </div>
+                </div>
+                <div class="task-footer-row">
+                  <div class="task-tags">
+                    <span class="tag tag-green">Completada</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
